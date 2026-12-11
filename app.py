@@ -1,10 +1,16 @@
 """Streamlit entry point: a compact RBO Cinema Guide chat, sized to sit in a popup."""
 import os
+import base64
+from pathlib import Path
 
 import streamlit as st
 
 import service
 import chat_storage
+
+ASSETS = Path(__file__).parent / "assets"
+BOT_AVATAR = str(ASSETS / "bot.png")
+USER_AVATAR = str(ASSETS / "user.png")
 
 st.set_page_config(page_title="RBO Cinema Guide", page_icon="🎭", layout="centered",
                    initial_sidebar_state="collapsed")
@@ -124,7 +130,7 @@ html,body{height:100%;margin:0;padding:0}
     width:100% !important;max-width:100% !important;flex:0 0 100% !important;
   }
   .stButton>button{padding:.35rem .55rem;font-size:.68rem;float:none !important;width:auto !important}
-  [data-testid="stChatMessage"]{padding:.6rem .75rem;margin:.35rem .9rem !important}
+  [data-testid="stChatMessage"]{padding:.3rem .5rem}
   [data-testid="stChatMessage"] p,[data-testid="stChatMessage"] li{font-size:.88rem}
   [data-testid="stChatInput"]{padding:.1rem .5rem !important;border-radius:8px}
   [data-testid="stChatInput"] textarea{font-size:.85rem;max-height:48px !important;min-height:36px !important}
@@ -173,25 +179,22 @@ div[data-testid="stHorizontalBlock"]{align-items:center;padding:0 1.2rem 0 0;gap
   transition:all .2s ease}
 .stButton>button:hover,.stButton>button:focus{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-[data-testid="stChatMessage"]{
-  background:linear-gradient(135deg,#f5f4f2,#eceae7);
-  border-radius:12px;padding:.75rem .9rem;
-  margin:.5rem 1.2rem !important;
-  border-left:3px solid var(--red);
-  width:auto !important;
-  box-shadow:0 2px 8px rgba(0,0,0,0.08),0 1px 3px rgba(0,0,0,0.04);
-}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){
-  background:linear-gradient(135deg,#1a1a1a,#000);
-  border-left:3px solid var(--red);border-radius:12px;
-  box-shadow:0 3px 12px rgba(0,0,0,0.25),0 1px 4px rgba(200,16,46,0.15);
-}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) *{color:#fff !important}
-[data-testid^="stChatMessageAvatar"]{display:none}
-[data-testid="stChatMessage"] p,[data-testid="stChatMessage"] li{
-  font:400 .92rem/1.55 var(--sans);margin:0 0 .4rem}
-[data-testid="stChatMessage"] a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--red)}
-[data-testid="stChatMessage"] a:hover{color:var(--red)}
+[data-testid="stChatMessage"]{background:transparent !important;border:0;padding:.3rem .8rem;
+  gap:.55rem;align-items:flex-end}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){flex-direction:row-reverse}
+[data-testid^="stChatMessageAvatar"]{width:34px;height:34px;min-width:34px;border-radius:50% !important;
+  overflow:hidden;background:#fff}
+[data-testid^="stChatMessageAvatar"] img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+[data-testid="stChatMessageContent"]{flex:0 1 auto;max-width:80%;background:var(--paper);color:var(--ink);
+  border-radius:14px 14px 14px 4px;padding:.6rem .8rem;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"]{
+  background:var(--red);color:#fff;border-radius:14px 14px 4px 14px}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) *{color:#fff}
+[data-testid="stChatMessageContent"] p,[data-testid="stChatMessageContent"] li{
+  font:400 .9rem/1.5 var(--sans);margin:0 0 .35rem}
+[data-testid="stChatMessageContent"] ul{margin:.2rem 0 0;padding-left:1.1rem}
+[data-testid="stChatMessageContent"] a{color:var(--red);text-decoration:underline}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) a{color:#fff}
 
 [data-testid="stChatInput"]{border:1px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:none;padding:.1rem .5rem !important}
 [data-testid="stChatInput"] > div{align-items:center !important;gap:.4rem !important}
@@ -206,9 +209,9 @@ div[data-testid="stHorizontalBlock"]{align-items:center;padding:0 1.2rem 0 0;gap
 .rbo-chat-scroll::-webkit-scrollbar{width:4px}
 .rbo-chat-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
 .rbo-chat-scroll > [data-testid="stVerticalBlock"]{
-  padding:.8rem 0 1.5rem 0 !important}
+  padding:.4rem .8rem 1.5rem 0 !important}
 .rbo-chat-scroll [data-testid="stMarkdown"]{
-  padding:0 1.2rem !important;margin:0 !important}
+  padding:0 !important;margin:0 !important}
 .rbo-chat-scroll [data-testid="stMarkdown"] p{
   padding:0 !important;margin:0 !important}
 </style>
@@ -312,7 +315,8 @@ box = st.container(height=330, border=False)
 with box:
     st.markdown('<div class="rbo-chat-marker" style="display:none"></div>', unsafe_allow_html=True)
     for message in st.session_state.history:
-        with st.chat_message(message["role"]):
+        avatar = USER_AVATAR if message["role"] == "user" else BOT_AVATAR
+        with st.chat_message(message["role"], avatar=avatar):
             st.markdown(message["content"])
 
 if prompt:
