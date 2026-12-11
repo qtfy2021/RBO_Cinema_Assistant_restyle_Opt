@@ -72,7 +72,7 @@ html,body{height:100%;margin:0;padding:0}
 }
 [data-testid="stMainBlockContainer"],.block-container{
   max-width:460px !important;width:460px !important;
-  min-height:640px !important;
+  height:800px !important;
   margin:auto !important;
   padding:0 !important;gap:0 !important;
   background:var(--paper) !important;
